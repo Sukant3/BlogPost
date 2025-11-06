@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Blog</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Inter', sans-serif;
+    }
+    .navbar {
+      background: #212529;
+    }
+    .navbar-brand {
+      color: white !important;
+      font-weight: 600;
+    }
+    .card {
+      border: none;
+      border-radius: 12px;
+    }
+    .btn-create {
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      color: white;
+      border-radius: 8px;
+      padding: 8px 16px;
+      text-decoration: none;
+    }
+    .btn-create:hover {
+      opacity: 0.9;
+    }
+    .pagination {
+      justify-content: center;
+    }
+    .page-link {
+      color: #764ba2;
+    }
+    .page-item.active .page-link {
+      background-color: #764ba2;
+      border-color: #764ba2;
+      color: white;
+    }
+    .search-box {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      padding: 15px;
+      margin-bottom: 25px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'home' %}">📝 MyBlog</a>
+      <a href="{% url 'create_post' %}" class="btn-create ms-auto">+ New Post</a>
+    </div>
+  </nav>
+
+  <!-- Container -->
+  <div class="container py-5">
+
+    <!-- Search and Filter Section -->
+    <form method="get" class="search-box">
+      <div class="row g-3 align-items-center">
+        <div class="col-md-5">
+          <input
+            type="text"
+            name="search"
+            value="{{ request.GET.search }}"
+            class="form-control"
+            placeholder="🔍 Search by title or author..."
+          />
+        </div>
+        <div class="col-md-4">
+          <select name="sort" class="form-select">
+            <option value="">Sort by</option>
+            <option value="newest" {% if request.GET.sort == 'newest' %}selected{% endif %}>Newest First</option>
+            <option value="oldest" {% if request.GET.sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+          </select>
+        </div>
+        <div class="col-md-3 text-end">
+          <button class="btn btn-dark" type="submit">Apply</button>
+          <a href="{% url 'home' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+      </div>
+    </form>
+
+    <!-- Blog Posts -->
+    {% for post in posts %}
+    <div class="card mb-3 shadow-sm">
+      <div class="card-body">
+        <h4>
+          {% if post.id %}
+            <a href="{% url 'post_detail' post.id %}" class="text-decoration-none text-dark">
+              {{ post.title }}
+            </a>
+          {% else %}
+            <span>{{ post.title }}</span>
+          {% endif %}
+        </h4>
+        <p>{{ post.content|truncatechars:150 }}</p>
+        <small class="text-muted">By {{ post.author }} • {{ post.created_at|date:"F j, Y" }}</small>
+      </div>
+    </div>
+    {% empty %}
+      <p class="text-center text-muted mt-5">No posts found. <a href="{% url 'create_post' %}">Create one</a>!</p>
+    {% endfor %}
+
+    <!-- Pagination Section -->
+    {% if posts.has_other_pages %}
+    <nav aria-label="Page navigation">
+      <ul class="pagination mt-4">
+        {% if posts.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ posts.previous_page_number }}&search={{ request.GET.search }}&sort={{ request.GET.sort }}">« Prev</a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">« Prev</span></li>
+        {% endif %}
+
+        {% for num in posts.paginator.page_range %}
+          {% if posts.number == num %}
+            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+          {% else %}
+            <li class="page-item"><a class="page-link" href="?page={{ num }}&search={{ request.GET.search }}&sort={{ request.GET.sort }}">{{ num }}</a></li>
+          {% endif %}
+        {% endfor %}
+
+        {% if posts.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ posts.next_page_number }}&search={{ request.GET.search }}&sort={{ request.GET.sort }}">Next »</a>
+          </li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">Next »</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</body>
+</html>
